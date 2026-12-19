@@ -1,0 +1,187 @@
+[
+  {
+    "name": "MIT text without a title",
+    "files": {
+      "LICENSE": "Copyright (c) 2023 Someone\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction.\n"
+    },
+    "licence": "MIT"
+  },
+  {
+    "name": "Apache text",
+    "files": {
+      "LICENSE.txt": "                                 Apache License\n                           Version 2.0, January 2004\n                        http://www.apache.org/licenses/\n"
+    },
+    "licence": "Apache-2.0"
+  },
+  {
+    "name": "BSD 3-clause text",
+    "files": {
+      "LICENSE": "Redistribution and use in source and binary forms, with or without\nmodification, are permitted provided that the following conditions are met:\n3. Neither the name of the copyright holder nor the names of its contributors may be used.\n"
+    },
+    "licence": "BSD-3-Clause"
+  },
+  {
+    "name": "BSD 2-clause text",
+    "files": {
+      "LICENSE": "Redistribution and use in source and binary forms, with or without\nmodification, are permitted provided that the following conditions are met:\n1. Redistributions of source code must retain the above copyright notice.\n"
+    },
+    "licence": "BSD-2-Clause"
+  },
+  {
+    "name": "ISC text",
+    "files": {
+      "LICENSE.md": "Permission to use, copy, modify, and/or distribute this software for any\npurpose with or without fee is hereby granted, provided that the above\ncopyright notice and this permission notice appear in all copies.\n"
+    },
+    "licence": "ISC"
+  },
+  {
+    "name": "zlib text",
+    "files": {
+      "LICENSE": "This software is provided 'as-is', without any express or implied warranty.\n2. Altered source versions must be plainly marked as such.\n"
+    },
+    "licence": "Zlib"
+  },
+  {
+    "name": "the Unlicense",
+    "files": {
+      "UNLICENSE": "This is free and unencumbered software released into the public domain.\n"
+    },
+    "licence": "Unlicense"
+  },
+  {
+    "name": "two licence files",
+    "files": {
+      "LICENSE-MIT": "Copyright (c) 2023 Someone\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction.\n",
+      "LICENSE-APACHE": "                                 Apache License\n                           Version 2.0, January 2004\n                        http://www.apache.org/licenses/\n"
+    },
+    "licence": "Apache-2.0 AND MIT"
+  },
+  {
+    "name": "package.json declares",
+    "files": {
+      "package.json": "{\"name\": \"g\", \"license\": \"MIT\"}",
+      "LICENSE": "Copyright (c) 2023 Someone\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction.\n"
+    },
+    "licence": "MIT"
+  },
+  {
+    "name": "tree-sitter.json comes before package.json",
+    "files": {
+      "tree-sitter.json": "{\"metadata\": {\"license\": \"ISC\"}}",
+      "package.json": "{\"license\": \"MIT\"}"
+    },
+    "licence": "ISC"
+  },
+  {
+    "name": "Cargo.toml declares a dual licence",
+    "files": {
+      "Cargo.toml": "[package]\nname = \"g\"\nlicense = \"MIT OR Apache-2.0\"\n"
+    },
+    "licence": "MIT OR Apache-2.0"
+  },
+  {
+    "name": "one allowed side of OR is enough",
+    "files": {
+      "package.json": "{\"license\": \"(MIT OR GPL-3.0-only)\"}",
+      "LICENSE": "                    GNU GENERAL PUBLIC LICENSE\n                       Version 3, 29 June 2007\n"
+    },
+    "licence": "(MIT OR GPL-3.0-only)"
+  },
+  {
+    "name": "a slash reads as OR",
+    "files": {
+      "package.json": "{\"license\": \"MIT/Apache-2.0\"}"
+    },
+    "licence": "MIT/Apache-2.0"
+  },
+  {
+    "name": "the grammar's directory comes before the root",
+    "path": "sub",
+    "files": {
+      "LICENSE": "                    GNU GENERAL PUBLIC LICENSE\n                       Version 3, 29 June 2007\n",
+      "sub/LICENSE": "Copyright (c) 2023 Someone\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction.\n"
+    },
+    "licence": "MIT"
+  },
+  {
+    "name": "the root counts when the directory has none",
+    "path": "sub",
+    "files": {
+      "LICENSE": "Redistribution and use in source and binary forms, with or without\nmodification, are permitted provided that the following conditions are met:\n3. Neither the name of the copyright holder nor the names of its contributors may be used.\n",
+      "sub/src/parser.c": ""
+    },
+    "licence": "BSD-3-Clause"
+  },
+  {
+    "name": "GPL text",
+    "files": {
+      "LICENSE": "                    GNU GENERAL PUBLIC LICENSE\n                       Version 3, 29 June 2007\n"
+    },
+    "error": "GPL"
+  },
+  {
+    "name": "LGPL in COPYING",
+    "files": {
+      "COPYING": "                   GNU LESSER GENERAL PUBLIC LICENSE\n                       Version 3, 29 June 2007\n"
+    },
+    "error": "LGPL"
+  },
+  {
+    "name": "MPL text",
+    "files": {
+      "LICENSE": "Mozilla Public License Version 2.0\n"
+    },
+    "error": "MPL"
+  },
+  {
+    "name": "declared GPL",
+    "files": {
+      "package.json": "{\"license\": \"GPL-3.0-or-later\"}",
+      "LICENSE": "Copyright (c) 2023 Someone\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the \"Software\"), to deal\nin the Software without restriction.\n"
+    },
+    "error": "GPL-3.0-or-later"
+  },
+  {
+    "name": "declared MIT, shipped GPL",
+    "files": {
+      "package.json": "{\"license\": \"MIT\"}",
+      "LICENSE": "                    GNU GENERAL PUBLIC LICENSE\n                       Version 3, 29 June 2007\n"
+    },
+    "error": "GPL"
+  },
+  {
+    "name": "AND needs both sides",
+    "files": {
+      "package.json": "{\"license\": \"MIT AND MPL-2.0\"}"
+    },
+    "error": "MIT AND MPL-2.0"
+  },
+  {
+    "name": "an exception is not allowed",
+    "files": {
+      "Cargo.toml": "[package]\nlicense = \"Apache-2.0 WITH LLVM-exception\"\n"
+    },
+    "error": "LLVM-exception"
+  },
+  {
+    "name": "no licence at all",
+    "files": {
+      "README.md": "a grammar"
+    },
+    "error": "no recognisable licence"
+  },
+  {
+    "name": "an unknown licence text",
+    "files": {
+      "LICENSE": "You may look but not touch.\n"
+    },
+    "error": "no recognisable licence"
+  },
+  {
+    "name": "not an expression",
+    "files": {
+      "package.json": "{\"license\": \"MIT OR\"}"
+    },
+    "error": "not an SPDX"
+  }
+]

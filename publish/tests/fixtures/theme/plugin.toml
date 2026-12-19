@@ -1,0 +1,11 @@
+id = "theme-fixture"
+name = "Fixture Theme"
+version = "1.2.3"
+license = "MIT OR Apache-2.0"
+api = "0.3"
+
+[[themes]]
+path = "themes/fixture.theme.json"
+
+[[color-schemes]]
+path = "themes/Fixture.icls"

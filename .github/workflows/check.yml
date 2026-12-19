@@ -7,7 +7,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-      - name: Parse the action and the pack script
-        run: |
-          python3 -c "import yaml; yaml.safe_load(open('publish/action.yml'))"
-          python3 -m py_compile publish/pack.py
+      - name: Parse the action
+        run: python3 -c "import yaml; yaml.safe_load(open('publish/action.yml'))"
+      - name: Cache wasi-sdk
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/intelicraft-cache/wasi-sdk
+          key: intelicraft-wasi-sdk-${{ hashFiles('publish/pack.py') }}
+      # Packs the fixtures, one of them with a grammar built from its
+      # repository by the pinned wasi-sdk.
+      - name: Test the pack script
+        env:
+          PACK_TEST_NETWORK: "1"
+          INTELICRAFT_CACHE: ${{ runner.temp }}/intelicraft-cache
+        run: python3 publish/tests/test_pack.py -v

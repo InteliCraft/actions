@@ -1,6 +1,7 @@
 name: Publish an Intelicraft plugin
 description: >-
-  Builds an Intelicraft plugin for wasm32-wasip2, packs <id>-<version>.zip,
+  Builds an Intelicraft plugin (its component for wasm32-wasip2 and the
+  tree-sitter grammars its manifest declares), packs <id>-<version>.zip,
   attests its build provenance and attaches it to the release.
 author: InteliCraft
 branding:
@@ -9,14 +10,20 @@ branding:
 
 inputs:
   package:
-    description: The Cargo package of the plugin.
-    required: true
+    description: >-
+      The Cargo package of the plugin. Leave it out for a plugin without
+      code (no `component` in plugin.toml): nothing is built with cargo.
+    required: false
+    default: ""
   plugin-dir:
     description: The directory holding plugin.toml (and README.md, icon.svg).
     required: false
     default: "."
   include:
-    description: More files or folders under plugin-dir to pack, separated by spaces (such as `grammar`).
+    description: >-
+      More files or folders under plugin-dir to pack, separated by spaces.
+      The files plugin.toml declares (queries, themes, color schemes,
+      keymaps) and the grammars are packed without it.
     required: false
     default: ""
   workspace:
@@ -40,16 +47,33 @@ outputs:
 runs:
   using: composite
   steps:
+    - name: Read plugin.toml
+      id: inspect
+      shell: bash
+      env:
+        PACKAGE: ${{ inputs.package }}
+        PLUGIN_DIR: ${{ inputs.plugin-dir }}
+      run: python3 "$GITHUB_ACTION_PATH/pack.py" inspect
     - name: Install Rust with the wasm32-wasip2 target
+      if: steps.inspect.outputs.component == 'true'
       shell: bash
       run: rustup toolchain install stable --profile minimal --target wasm32-wasip2
-    - name: Build
+    - name: Build the component
+      if: steps.inspect.outputs.component == 'true'
       shell: bash
       working-directory: ${{ inputs.workspace }}
       env:
         PACKAGE: ${{ inputs.package }}
       run: cargo +stable build --release --target wasm32-wasip2 -p "$PACKAGE"
-    - name: Pack
+    # The pinned wasi-sdk that compiles the declared grammars; pack.py
+    # downloads it and checks its sha256 when the cache has none.
+    - name: Cache wasi-sdk
+      if: steps.inspect.outputs.grammars == 'true'
+      uses: actions/cache@v4
+      with:
+        path: ${{ runner.temp }}/intelicraft-cache/wasi-sdk
+        key: intelicraft-${{ steps.inspect.outputs.wasi-sdk }}
+    - name: Build the grammars and pack
       id: pack
       shell: bash
       env:
@@ -58,6 +82,7 @@ runs:
         INCLUDE: ${{ inputs.include }}
         WORKSPACE: ${{ inputs.workspace }}
         TAG: ${{ inputs.tag }}
+        INTELICRAFT_CACHE: ${{ runner.temp }}/intelicraft-cache
       run: python3 "$GITHUB_ACTION_PATH/pack.py"
     - name: Attest build provenance
       uses: actions/attest-build-provenance@v2

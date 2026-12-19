@@ -1,0 +1,18 @@
+id = "lang-xml-fixture"
+name = "XML"
+version = "0.2.0"
+license = "MIT OR Apache-2.0"
+api = "0.3"
+
+# tree-sitter-xml 0.7.0 (MIT).
+[grammars.xml]
+repository = "https://github.com/tree-sitter-grammars/tree-sitter-xml"
+rev = "4b64dd3a03ec002258d6268d712fd93716d6ab57"
+path = "xml"
+
+[[languages]]
+id = "xml"
+name = "XML"
+grammar = "xml"
+files = ["*.xml"]
+queries = "languages/xml"

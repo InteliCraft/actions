@@ -1,0 +1,5 @@
+id = "with-code"
+name = "With Code"
+version = "1.0.0"
+component = "plugin.wasm"
+api = "0.3"
