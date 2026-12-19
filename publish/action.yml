@@ -1,0 +1,72 @@
+name: Publish an Intelicraft plugin
+description: >-
+  Builds an Intelicraft plugin for wasm32-wasip2, packs <id>-<version>.zip,
+  attests its build provenance and attaches it to the release.
+author: InteliCraft
+branding:
+  icon: package
+  color: blue
+
+inputs:
+  package:
+    description: The Cargo package of the plugin.
+    required: true
+  plugin-dir:
+    description: The directory holding plugin.toml (and README.md, icon.svg).
+    required: false
+    default: "."
+  include:
+    description: More files or folders under plugin-dir to pack, separated by spaces (such as `grammar`).
+    required: false
+    default: ""
+  workspace:
+    description: The directory of the Cargo workspace to build in.
+    required: false
+    default: "."
+  tag:
+    description: The release tag; it must name the version in plugin.toml.
+    required: false
+    default: ${{ github.event.release.tag_name || github.ref_name }}
+  token:
+    description: A token that can upload release assets.
+    required: false
+    default: ${{ github.token }}
+
+outputs:
+  asset:
+    description: The packed zip, <id>-<version>.zip.
+    value: ${{ steps.pack.outputs.asset }}
+
+runs:
+  using: composite
+  steps:
+    - name: Install Rust with the wasm32-wasip2 target
+      shell: bash
+      run: rustup toolchain install stable --profile minimal --target wasm32-wasip2
+    - name: Build
+      shell: bash
+      working-directory: ${{ inputs.workspace }}
+      env:
+        PACKAGE: ${{ inputs.package }}
+      run: cargo +stable build --release --target wasm32-wasip2 -p "$PACKAGE"
+    - name: Pack
+      id: pack
+      shell: bash
+      env:
+        PACKAGE: ${{ inputs.package }}
+        PLUGIN_DIR: ${{ inputs.plugin-dir }}
+        INCLUDE: ${{ inputs.include }}
+        WORKSPACE: ${{ inputs.workspace }}
+        TAG: ${{ inputs.tag }}
+      run: python3 "$GITHUB_ACTION_PATH/pack.py"
+    - name: Attest build provenance
+      uses: actions/attest-build-provenance@v2
+      with:
+        subject-path: ${{ steps.pack.outputs.asset }}
+    - name: Attach to the release
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.token }}
+        TAG: ${{ inputs.tag }}
+        ASSET: ${{ steps.pack.outputs.asset }}
+      run: gh release upload "$TAG" "$ASSET" --clobber --repo "$GITHUB_REPOSITORY"
