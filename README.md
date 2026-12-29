@@ -4,8 +4,9 @@ GitHub Actions for [Intelicraft](https://github.com/InteliCraft/editor) plugin a
 
 ## `publish`
 
-Builds a plugin, packs `<id>-<version>.zip`, attests its build provenance
-and attaches it to the release:
+Builds a plugin, packs `<id>-<version>.zip`, attests its build provenance,
+attaches it to the release and lists it in the
+[marketplace](https://plugins.intelicraft.dev):
 
 - the component, for `wasm32-wasip2`, when `plugin.toml` names one;
 - every tree-sitter grammar the manifest declares (`[grammars.<name>]`),
@@ -23,7 +24,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write      # upload the release asset
-      id-token: write      # sign the attestation
+      id-token: write      # sign the attestation, prove the release to the marketplace
       attestations: write  # store the attestation
     steps:
       - uses: actions/checkout@v5
@@ -51,6 +52,7 @@ keymaps) leaves `package` out; nothing is built with cargo:
 | `workspace` | `.` | The Cargo workspace to build in. |
 | `tag` | the release's tag | Must name the version in `plugin.toml`. |
 | `token` | `github.token` | A token that can upload release assets. |
+| `marketplace-url` | `https://plugins.intelicraft.dev` | Where to list the release; empty skips it. |
 
 The output `asset` is the packed zip's file name.
 
@@ -101,14 +103,27 @@ scanner cannot be built.
 [editor repository](https://github.com/InteliCraft/editor) packs the same
 zip locally, with the same compiler and licence rules.
 
-To list the plugin in the marketplace, add it to the
+### Listing in the marketplace
+
+The last step requests a GitHub OIDC token for the marketplace and sends it
+with the tag and the asset's name. The marketplace checks that the token
+comes from a registered plugin's repository and from that tag's run,
+downloads the asset from the release, checks `plugin.toml` and the build
+provenance attestation, and lists the version within seconds. There is no
+schedule to wait for.
+
+Register the plugin once, with a pull request to the
 [registry](https://github.com/InteliCraft/plugins#publishing-a-plugin).
+A release made before the registration is not listed: the step warns, and
+re-running the job after the pull request is merged lists it.
 
 ## Versions
 
 `v1` follows the newest `v1.x.y` release. Pin a full version or a commit SHA
 if you want no surprises.
 
+- **v1.2.0**: lists the release in the marketplace (`marketplace-url`),
+  authenticated with the job's OIDC token.
 - **v1.1.0**: builds declared grammars with a pinned wasi-sdk and checks
   their licence; packs the files `plugin.toml` declares; `package` is
   optional, for plugins without code.

@@ -21,3 +21,5 @@ jobs:
           PACK_TEST_NETWORK: "1"
           INTELICRAFT_CACHE: ${{ runner.temp }}/intelicraft-cache
         run: python3 publish/tests/test_pack.py -v
+      - name: Test the marketplace step
+        run: python3 publish/tests/test_announce.py -v

@@ -2,7 +2,8 @@ name: Publish an Intelicraft plugin
 description: >-
   Builds an Intelicraft plugin (its component for wasm32-wasip2 and the
   tree-sitter grammars its manifest declares), packs <id>-<version>.zip,
-  attests its build provenance and attaches it to the release.
+  attests its build provenance, attaches it to the release and lists it
+  in the Intelicraft marketplace.
 author: InteliCraft
 branding:
   icon: package
@@ -38,6 +39,12 @@ inputs:
     description: A token that can upload release assets.
     required: false
     default: ${{ github.token }}
+  marketplace-url:
+    description: >-
+      The marketplace to list the release in, with a GitHub OIDC token for
+      this URL (the job needs `id-token: write`). Empty skips listing.
+    required: false
+    default: https://plugins.intelicraft.dev
 
 outputs:
   asset:
@@ -95,3 +102,11 @@ runs:
         TAG: ${{ inputs.tag }}
         ASSET: ${{ steps.pack.outputs.asset }}
       run: gh release upload "$TAG" "$ASSET" --clobber --repo "$GITHUB_REPOSITORY"
+    - name: List in the marketplace
+      if: inputs.marketplace-url != ''
+      shell: bash
+      env:
+        MARKETPLACE_URL: ${{ inputs.marketplace-url }}
+        TAG: ${{ inputs.tag }}
+        ASSET: ${{ steps.pack.outputs.asset }}
+      run: python3 "$GITHUB_ACTION_PATH/announce.py"
